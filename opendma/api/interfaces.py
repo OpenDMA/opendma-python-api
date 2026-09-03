@@ -1517,6 +1517,20 @@ class OdmaRepository(OdmaObject):
     """
 
     @abstractmethod
+    def get_repository_id(self) -> str:
+        """
+        Returns unique repository identifier.<br>
+        Shortcut for <code>get_property(PROPERTY_REPOSITORYID).get_string()</code>.
+        
+        Property opendma:RepositoryId: String
+        [SingleValue] [ReadOnly] [Required]
+        This identifier must be immutable during the lifetime of this repository. You can use it to refer to this repository and retrieve it again at a later time.
+        
+        :return: unique repository identifier
+        """
+        pass
+
+    @abstractmethod
     def get_name(self) -> str:
         """
         Returns the internal technical name of this repository.<br>
@@ -3520,6 +3534,17 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         "get_repository": get_repository,
     }
 
+    def get_repository_id(self) -> str:
+        try:
+            result = core.get_property(constants.PROPERTY_REPOSITORYID).get_string()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:RepositoryId is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RepositoryId")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RepositoryId")
+
     # Omit double definition of def get_name(self):
 
     # Omit double definition of def set_name(self):
@@ -3556,6 +3581,7 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
             raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RootFolder")
 
     dict_odma_repository = {
+        "get_repository_id": get_repository_id,
         "get_name": get_name,
         "set_name": set_name,
         "get_display_name": get_display_name,

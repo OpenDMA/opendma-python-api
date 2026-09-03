@@ -142,6 +142,9 @@ PROPERTY_REFERENCEVALUE = OdmaQName("opendma", "ReferenceValue")
 # qualified name of the OpenDMA system class Repository
 CLASS_REPOSITORY = OdmaQName("opendma", "Repository")
 
+# qualified name of the OpenDMA system property RepositoryId
+PROPERTY_REPOSITORYID = OdmaQName("opendma", "RepositoryId")
+
 # Property Name already defined previously
 
 # Property DisplayName already defined previously
