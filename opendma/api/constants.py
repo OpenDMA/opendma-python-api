@@ -64,6 +64,9 @@ PROPERTY_RETRIEVABLE = OdmaQName("opendma", "Retrievable")
 # qualified name of the OpenDMA system property Searchable
 PROPERTY_SEARCHABLE = OdmaQName("opendma", "Searchable")
 
+# qualified name of the OpenDMA system property FullTextSearchable
+PROPERTY_FULLTEXTSEARCHABLE = OdmaQName("opendma", "FullTextSearchable")
+
 # qualified name of the OpenDMA system property SubClasses
 PROPERTY_SUBCLASSES = OdmaQName("opendma", "SubClasses")
 
@@ -96,6 +99,9 @@ PROPERTY_READONLY = OdmaQName("opendma", "ReadOnly")
 # Property Hidden already defined previously
 
 # Property System already defined previously
+
+# qualified name of the OpenDMA system property Filterable
+PROPERTY_FILTERABLE = OdmaQName("opendma", "Filterable")
 
 # qualified name of the OpenDMA system property Choices
 PROPERTY_CHOICES = OdmaQName("opendma", "Choices")

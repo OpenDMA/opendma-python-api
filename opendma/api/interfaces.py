@@ -848,6 +848,19 @@ class OdmaClass(OdmaObject):
         pass
 
     @abstractmethod
+    def get_full_text_searchable(self) -> bool:
+        """
+        Returns Indicates if instances of this class can be retrieved in a full-text search expression (FTSE).<br>
+        Shortcut for <code>get_property(PROPERTY_FULLTEXTSEARCHABLE).get_boolean()</code>.
+        
+        Property opendma:FullTextSearchable: Boolean
+        [SingleValue] [ReadOnly] [Required]
+        
+        :return: Indicates if instances of this class can be retrieved in a full-text search expression (FTSE)
+        """
+        pass
+
+    @abstractmethod
     def get_sub_classes(self) -> Iterable[TOdmaClass]:
         """
         Returns List of classes or aspects that extend this class.<br>
@@ -1154,6 +1167,19 @@ class OdmaPropertyInfo(OdmaObject):
         
         :param new_value: the new value for Indicates if instances of this property are owned and managed by the system
         :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_filterable(self) -> bool:
+        """
+        Returns Indicates if this property can be part of a filter expression.<br>
+        Shortcut for <code>get_property(PROPERTY_FILTERABLE).get_boolean()</code>.
+        
+        Property opendma:Filterable: Boolean
+        [SingleValue] [ReadOnly] [Required]
+        
+        :return: Indicates if this property can be part of a filter expression
         """
         pass
 
@@ -3144,6 +3170,17 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         except OdmaInvalidDataTypeException:
             raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Searchable")
 
+    def get_full_text_searchable(self) -> bool:
+        try:
+            result = core.get_property(constants.PROPERTY_FULLTEXTSEARCHABLE).get_boolean()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:FullTextSearchable is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:FullTextSearchable")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:FullTextSearchable")
+
     def get_sub_classes(self) -> Iterable[TOdmaClass]:
         try:
             return core.get_property(constants.PROPERTY_SUBCLASSES).get_reference_iterable()
@@ -3172,6 +3209,7 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         "set_system": set_system,
         "get_retrievable": get_retrievable,
         "get_searchable": get_searchable,
+        "get_full_text_searchable": get_full_text_searchable,
         "get_sub_classes": get_sub_classes,
         "get_qname": lambda self: OdmaQName(self.get_namespace(), self.get_name()),
         "get_odma_class": get_odma_class,
@@ -3293,6 +3331,17 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
 
     # Omit double definition of def set_system(self):
 
+    def get_filterable(self) -> bool:
+        try:
+            result = core.get_property(constants.PROPERTY_FILTERABLE).get_boolean()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:Filterable is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Filterable")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Filterable")
+
     def get_choices(self) -> Iterable[TOdmaChoiceValue]:
         try:
             return core.get_property(constants.PROPERTY_CHOICES).get_reference_iterable()
@@ -3330,6 +3379,7 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         "set_hidden": set_hidden,
         "get_system": get_system,
         "set_system": set_system,
+        "get_filterable": get_filterable,
         "get_choices": get_choices,
         "set_choices": set_choices,
         "get_qname": lambda self: OdmaQName(self.get_namespace(), self.get_name()),
