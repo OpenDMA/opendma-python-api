@@ -87,6 +87,12 @@ class OdmaSearchResult(ABC):
 
 
 
+# qualified name of the OpenDMA Full-Text Search Expression as defined in Section III.1
+QUERY_LANG_FULL_TEXT_SEARCH_EXPRESSION = OdmaQName("opendma", "ftse")
+
+# qualified name of the OpenDMA Object Search Expression as defined in Section III.2
+QUERY_OBJECT_SEARCH_EXPRESSION = OdmaQName("opendma", "ose")
+
 class OdmaSession(ABC):
     """
     A session is the context through which objects can be retrieved from a specific OpenDMA domain.
@@ -122,14 +128,47 @@ class OdmaSession(ABC):
         property_names: Optional[list[OdmaQName]]
     ) -> "OdmaObject":
         """
-        Returns the object of the given class identified by the given ID in the given repository.
+        Returns the object identified by the given ID in the given repository.
 
         :param repository_id: The id of the repository to retrieve the object from
         :param object_id: The id of the object to return
         :param property_names: Array of qualified property names to retrieve from the server
                                or None to retrieve all
-        :return: The object of the given class identified by the given ID in the given repository
+        :return: The object identified by the given ID in the given repository
         :raises OdmaObjectNotFoundException: If no object with this ID exists or the account has no access
+        """
+        pass
+
+    @abstractmethod
+    def get_object_by_path(
+        self,
+        repository_id: OdmaId,
+        path: str,
+        property_names: Optional[list[OdmaQName]]
+    ) -> "OdmaObject":
+        """
+        Returns the object identified by the given path in the given repository.
+
+        :param repository_id: The id of the repository to retrieve the object from
+        :param path: The path of the object to return
+        :param property_names: Array of qualified property names to retrieve from the server
+                               or None to retrieve all
+        :return: The object identified by the given path in the given repository
+        :raises OdmaObjectNotFoundException: If no object with this path exists or the account has no access
+        """
+        pass
+
+    @abstractmethod
+    def get_type(
+        self,
+        classOrAspectName: OdmaQName
+    ) -> "OdmaClass":
+        """
+        Returns the OdmaClass object for the class or aspect identified by the given qualified name.
+
+        :param classOrAspectName: The qualified name of the aspect or class to return
+        :return: The OdmaClass object for the class or aspect identified by the given qualified name
+        :raises OdmaObjectNotFoundException: If no class or aspect with the given qualified name exists or the current account has no access
         """
         pass
 
@@ -1543,10 +1582,10 @@ class OdmaRepository(OdmaObject):
     """
 
     @abstractmethod
-    def get_repository_id(self) -> str:
+    def get_repository_id(self) -> OdmaId:
         """
         Returns unique repository identifier.<br>
-        Shortcut for <code>get_property(PROPERTY_REPOSITORYID).get_string()</code>.
+        Shortcut for <code>get_property(PROPERTY_REPOSITORYID).get_id()</code>.
         
         Property opendma:RepositoryId: String
         [SingleValue] [ReadOnly] [Required]
@@ -3584,9 +3623,9 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         "get_repository": get_repository,
     }
 
-    def get_repository_id(self) -> str:
+    def get_repository_id(self) -> OdmaId:
         try:
-            result = core.get_property(constants.PROPERTY_REPOSITORYID).get_string()
+            result = core.get_property(constants.PROPERTY_REPOSITORYID).get_id()
             if result is None:
                 raise OdmaServiceException("Predefined OpenDMA property opendma:RepositoryId is None")
             return result
