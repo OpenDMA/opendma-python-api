@@ -164,6 +164,9 @@ PROPERTY_ROOTASPECTS = OdmaQName("opendma", "RootAspects")
 # qualified name of the OpenDMA system property RootFolder
 PROPERTY_ROOTFOLDER = OdmaQName("opendma", "RootFolder")
 
+# qualified name of the OpenDMA system property AllLegalHolds
+PROPERTY_ALLLEGALHOLDS = OdmaQName("opendma", "AllLegalHolds")
+
 # ----------< class AuditStamped >------------------------------------------------------------------
 
 # qualified name of the OpenDMA system class AuditStamped
@@ -316,3 +319,178 @@ PROPERTY_CONTAINER = OdmaQName("opendma", "Container")
 
 # qualified name of the OpenDMA system property Containable
 PROPERTY_CONTAINABLE = OdmaQName("opendma", "Containable")
+
+# ----------< class CompositeDocument >-------------------------------------------------------------
+
+# qualified name of the OpenDMA system class CompositeDocument
+CLASS_COMPOSITEDOCUMENT = OdmaQName("opendma", "CompositeDocument")
+
+# qualified name of the OpenDMA system property Components
+PROPERTY_COMPONENTS = OdmaQName("opendma", "Components")
+
+# qualified name of the OpenDMA system property ComponentLinks
+PROPERTY_COMPONENTLINKS = OdmaQName("opendma", "ComponentLinks")
+
+# ----------< class ComponentLink >-----------------------------------------------------------------
+
+# qualified name of the OpenDMA system class ComponentLink
+CLASS_COMPONENTLINK = OdmaQName("opendma", "ComponentLink")
+
+# qualified name of the OpenDMA system property ParentComposite
+PROPERTY_PARENTCOMPOSITE = OdmaQName("opendma", "ParentComposite")
+
+# qualified name of the OpenDMA system property Component
+PROPERTY_COMPONENT = OdmaQName("opendma", "Component")
+
+# qualified name of the OpenDMA system property ComponentOrder
+PROPERTY_COMPONENTORDER = OdmaQName("opendma", "ComponentOrder")
+
+# ----------< class LegalHold >---------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class LegalHold
+CLASS_LEGALHOLD = OdmaQName("opendma", "LegalHold")
+
+# qualified name of the OpenDMA system property HoldTitle
+PROPERTY_HOLDTITLE = OdmaQName("opendma", "HoldTitle")
+
+# qualified name of the OpenDMA system property HoldDescription
+PROPERTY_HOLDDESCRIPTION = OdmaQName("opendma", "HoldDescription")
+
+# qualified name of the OpenDMA system property HoldObjects
+PROPERTY_HOLDOBJECTS = OdmaQName("opendma", "HoldObjects")
+
+# qualified name of the OpenDMA system property HoldLinks
+PROPERTY_HOLDLINKS = OdmaQName("opendma", "HoldLinks")
+
+# ----------< class HoldLink >----------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class HoldLink
+CLASS_HOLDLINK = OdmaQName("opendma", "HoldLink")
+
+# qualified name of the OpenDMA system property LegalHold
+PROPERTY_LEGALHOLD = OdmaQName("opendma", "LegalHold")
+
+# qualified name of the OpenDMA system property HoldObject
+PROPERTY_HOLDOBJECT = OdmaQName("opendma", "HoldObject")
+
+# ----------< class Holdable >----------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Holdable
+CLASS_HOLDABLE = OdmaQName("opendma", "Holdable")
+
+# qualified name of the OpenDMA system property AppliedLegalHolds
+PROPERTY_APPLIEDLEGALHOLDS = OdmaQName("opendma", "AppliedLegalHolds")
+
+# qualified name of the OpenDMA system property LegalHoldLinks
+PROPERTY_LEGALHOLDLINKS = OdmaQName("opendma", "LegalHoldLinks")
+
+# ----------< class Note >--------------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Note
+CLASS_NOTE = OdmaQName("opendma", "Note")
+
+# qualified name of the OpenDMA system property NoteText
+PROPERTY_NOTETEXT = OdmaQName("opendma", "NoteText")
+
+# qualified name of the OpenDMA system property NoteOrder
+PROPERTY_NOTEORDER = OdmaQName("opendma", "NoteOrder")
+
+# ----------< class Commentable >-------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Commentable
+CLASS_COMMENTABLE = OdmaQName("opendma", "Commentable")
+
+# qualified name of the OpenDMA system property Notes
+PROPERTY_NOTES = OdmaQName("opendma", "Notes")
+
+# ----------< class Annotation >--------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Annotation
+CLASS_ANNOTATION = OdmaQName("opendma", "Annotation")
+
+# qualified name of the OpenDMA system property AnnotatedContent
+PROPERTY_ANNOTATEDCONTENT = OdmaQName("opendma", "AnnotatedContent")
+
+# qualified name of the OpenDMA system property AnnotationData
+PROPERTY_ANNOTATIONDATA = OdmaQName("opendma", "AnnotationData")
+
+# qualified name of the OpenDMA system property AnnotationFormat
+PROPERTY_ANNOTATIONFORMAT = OdmaQName("opendma", "AnnotationFormat")
+
+# qualified name of the OpenDMA system property PortableAnnotation
+PROPERTY_PORTABLEANNOTATION = OdmaQName("opendma", "PortableAnnotation")
+
+# ----------< class Annotatable >-------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Annotatable
+CLASS_ANNOTATABLE = OdmaQName("opendma", "Annotatable")
+
+# qualified name of the OpenDMA system property Annotations
+PROPERTY_ANNOTATIONS = OdmaQName("opendma", "Annotations")
+
+# ----------< class Renditionable >-----------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Renditionable
+CLASS_RENDITIONABLE = OdmaQName("opendma", "Renditionable")
+
+# qualified name of the OpenDMA system property Renditions
+PROPERTY_RENDITIONS = OdmaQName("opendma", "Renditions")
+
+# ----------< class Rendition >---------------------------------------------------------------------
+
+# qualified name of the OpenDMA system class Rendition
+CLASS_RENDITION = OdmaQName("opendma", "Rendition")
+
+# qualified name of the OpenDMA system property RenditionData
+PROPERTY_RENDITIONDATA = OdmaQName("opendma", "RenditionData")
+
+# qualified name of the OpenDMA system property RenditionContentType
+PROPERTY_RENDITIONCONTENTTYPE = OdmaQName("opendma", "RenditionContentType")
+
+# qualified name of the OpenDMA system property RenditionName
+PROPERTY_RENDITIONNAME = OdmaQName("opendma", "RenditionName")
+
+# qualified name of the OpenDMA system property RenditionOnLine
+PROPERTY_RENDITIONONLINE = OdmaQName("opendma", "RenditionOnLine")
+
+# qualified name of the OpenDMA system property RenditionFailed
+PROPERTY_RENDITIONFAILED = OdmaQName("opendma", "RenditionFailed")
+
+# ----------< class EffectiveAccess >---------------------------------------------------------------
+
+# qualified name of the OpenDMA system class EffectiveAccess
+CLASS_EFFECTIVEACCESS = OdmaQName("opendma", "EffectiveAccess")
+
+# qualified name of the OpenDMA system property ReadAllowedPrincipals
+PROPERTY_READALLOWEDPRINCIPALS = OdmaQName("opendma", "ReadAllowedPrincipals")
+
+# qualified name of the OpenDMA system property ReadDeniedPrincipals
+PROPERTY_READDENIEDPRINCIPALS = OdmaQName("opendma", "ReadDeniedPrincipals")
+
+# ----------< class TypeBasedAccess >---------------------------------------------------------------
+
+# qualified name of the OpenDMA system class TypeBasedAccess
+CLASS_TYPEBASEDACCESS = OdmaQName("opendma", "TypeBasedAccess")
+
+# qualified name of the OpenDMA system property InstanceReadAllowedPrincipals
+PROPERTY_INSTANCEREADALLOWEDPRINCIPALS = OdmaQName("opendma", "InstanceReadAllowedPrincipals")
+
+# qualified name of the OpenDMA system property InstanceReadDeniedPrincipals
+PROPERTY_INSTANCEREADDENIEDPRINCIPALS = OdmaQName("opendma", "InstanceReadDeniedPrincipals")
+
+# qualified name of the OpenDMA system property InstanceAccessEvaluationMode
+PROPERTY_INSTANCEACCESSEVALUATIONMODE = OdmaQName("opendma", "InstanceAccessEvaluationMode")
+
+# ----------< class SearchTemplate >----------------------------------------------------------------
+
+# qualified name of the OpenDMA system class SearchTemplate
+CLASS_SEARCHTEMPLATE = OdmaQName("opendma", "SearchTemplate")
+
+# qualified name of the OpenDMA system property SearchTemplateName
+PROPERTY_SEARCHTEMPLATENAME = OdmaQName("opendma", "SearchTemplateName")
+
+# qualified name of the OpenDMA system property SearchTemplateDescription
+PROPERTY_SEARCHTEMPLATEDESCRIPTION = OdmaQName("opendma", "SearchTemplateDescription")
+
+# qualified name of the OpenDMA system property PortableSearchTemplate
+PROPERTY_PORTABLESEARCHTEMPLATE = OdmaQName("opendma", "PortableSearchTemplate")

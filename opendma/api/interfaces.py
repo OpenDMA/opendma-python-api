@@ -27,6 +27,20 @@ TOdmaContainer = TypeVar("TOdmaContainer", bound="OdmaContainer")
 TOdmaFolder = TypeVar("TOdmaFolder", bound="OdmaFolder")
 TOdmaContainable = TypeVar("TOdmaContainable", bound="OdmaContainable")
 TOdmaAssociation = TypeVar("TOdmaAssociation", bound="OdmaAssociation")
+TOdmaCompositeDocument = TypeVar("TOdmaCompositeDocument", bound="OdmaCompositeDocument")
+TOdmaComponentLink = TypeVar("TOdmaComponentLink", bound="OdmaComponentLink")
+TOdmaLegalHold = TypeVar("TOdmaLegalHold", bound="OdmaLegalHold")
+TOdmaHoldLink = TypeVar("TOdmaHoldLink", bound="OdmaHoldLink")
+TOdmaHoldable = TypeVar("TOdmaHoldable", bound="OdmaHoldable")
+TOdmaNote = TypeVar("TOdmaNote", bound="OdmaNote")
+TOdmaCommentable = TypeVar("TOdmaCommentable", bound="OdmaCommentable")
+TOdmaAnnotation = TypeVar("TOdmaAnnotation", bound="OdmaAnnotation")
+TOdmaAnnotatable = TypeVar("TOdmaAnnotatable", bound="OdmaAnnotatable")
+TOdmaRenditionable = TypeVar("TOdmaRenditionable", bound="OdmaRenditionable")
+TOdmaRendition = TypeVar("TOdmaRendition", bound="OdmaRendition")
+TOdmaEffectiveAccess = TypeVar("TOdmaEffectiveAccess", bound="OdmaEffectiveAccess")
+TOdmaTypeBasedAccess = TypeVar("TOdmaTypeBasedAccess", bound="OdmaTypeBasedAccess")
+TOdmaSearchTemplate = TypeVar("TOdmaSearchTemplate", bound="OdmaSearchTemplate")
 
 
 from abc import ABC, abstractmethod
@@ -683,13 +697,13 @@ class OdmaClass(OdmaObject):
         pass
 
     @abstractmethod
-    def get_namespace(self) -> Optional[str]:
+    def get_namespace(self) -> str:
         """
         Returns the namespace part of the qualified name of the class described by this object.<br>
         Shortcut for <code>get_property(PROPERTY_NAMESPACE).get_string()</code>.
         
         Property opendma:Namespace: String
-        [SingleValue] [Writable] [Optional]
+        [SingleValue] [Writable] [Required]
         The qualified name is a technical identifier that typically has some restrictions, e.g. for database table names. The DisplayName in contrast is tailored for end users.
         
         :return: the namespace part of the qualified name of the class described by this object
@@ -697,13 +711,13 @@ class OdmaClass(OdmaObject):
         pass
 
     @abstractmethod
-    def set_namespace(self, new_value: Optional[str]) -> None:
+    def set_namespace(self, new_value: str) -> None:
         """
         Sets the namespace part of the qualified name of the class described by this object.<br>
         Shortcut for <code>get_property(PROPERTY_NAMESPACE).set_value()</code>.
         
         Property opendma:Namespace: String
-        [SingleValue] [Writable] [Optional]
+        [SingleValue] [Writable] [Required]
         The qualified name is a technical identifier that typically has some restrictions, e.g. for database table names. The DisplayName in contrast is tailored for end users.
         
         :param new_value: the new value for the namespace part of the qualified name of the class described by this object
@@ -748,7 +762,7 @@ class OdmaClass(OdmaObject):
         
         Property opendma:SuperClass: Reference to Class (opendma)
         [SingleValue] [ReadOnly] [Optional]
-        OpenDMA guarantees this relationship to be loop-free. You can use it to explore the class hierarchy starting from the class described by this object. All opendma:PropertyInfo objects contained in the opendma:Properties set of the super class are also part of the opendma:Properties set of this class.
+        OpenDMA guarantees this relationship to be loop-free. You can use it to explore the class hierarchy starting from the class described by this object. All effective properties of the superclass are inherited, except those replaced by valid reference-property overrides declared by this class or aspect.
         
         :return: Super class of this class or aspect.
         """
@@ -762,7 +776,7 @@ class OdmaClass(OdmaObject):
         
         Property opendma:IncludedAspects: Reference to Class (opendma)
         [MultiValue] [Writable] [Optional]
-        If this object describes an Aspect, i.e. the opendma:Aspect property is true, it cannot have any Aspects itself. For classes, this set contains all elements of the opendma:Aspects set of the super class. All opendma:PropertyInfo objects contained in the opendma:Properties set of any of the opendma:Class objects in this set are also part of the opendma:Properties set of this class.
+        Set of valid aspect objects whose effective properties contribute to the effective properties of this class. If this object describes an aspect, this set must be empty. Properties contributed by aspects included in a superclass are inherited through that superclass's effective properties; those aspects do not need to be repeated in this set.
         
         :return: List of aspects that are included in this class
         """
@@ -776,7 +790,7 @@ class OdmaClass(OdmaObject):
         
         Property opendma:DeclaredProperties: Reference to PropertyInfo (opendma)
         [MultiValue] [Writable] [Optional]
-        Set of opendma:PropertyInfo objects describing properties newly introduced by this level in the class hierarchy. All elements of this set are also contained in the opendma:Properties set. Properties cannot be overwritten, i.e. the qualified nyme of any property described by an opendma:PropertyInfo object in this set cannot be used in the opendma:Properties sets of the super class or any Aspect.
+        Set of opendma:PropertyInfo objects describing properties declared directly by this class or aspect, including new properties and overrides of inherited reference properties. All elements of this set are also contained in opendma:Properties. An override must have the same qualified name, Reference data type, and cardinality as the inherited property. Its opendma:ReferenceClass must be the same as, extend, or be extended by the inherited property's opendma:ReferenceClass. DisplayName, Required, ReadOnly, Hidden, System, and Choices may differ. Non-reference properties cannot be overridden. Qualified names must remain unique in the effective properties set.
         
         :return: List of properties declared by this class
         """
@@ -790,7 +804,7 @@ class OdmaClass(OdmaObject):
         
         Property opendma:Properties: Reference to PropertyInfo (opendma)
         [MultiValue] [ReadOnly] [Optional]
-        Set of opendma:PropertyInfo objects describing all properties of an object of this class. This set combines the opendma:DeclaredProperties set with the opendma:Properties of the super class as well as the opendma:Properties sets of all aspect objects listed in opendma:Aspects. Properties cannot be overwritten, i.e. the qualified nyme of any property described by an opendma:PropertyInfo object in the opendma:DeclaredProperties set cannot be used in the opendma:Properties sets of the super class or any Aspect.
+        Derived, read-only set of opendma:PropertyInfo objects describing the effective properties of this class or aspect. It combines opendma:DeclaredProperties, the effective properties of opendma:SuperClass except those replaced by valid overrides in opendma:DeclaredProperties, and the effective properties of all aspects listed in opendma:IncludedAspects. Overrides are permitted only for reference properties with the same qualified name and cardinality, and with an unchanged, narrowed, or widened opendma:ReferenceClass as defined by the extension relationship. Each qualified property name occurs only once in this set.
         
         :return: List of effective properties
         """
@@ -910,7 +924,7 @@ class OdmaClass(OdmaObject):
         
         Property opendma:SubClasses: Reference to Class (opendma)
         [MultiValue] [ReadOnly] [Optional]
-        The value of the `opendma:SubClasses` property is exactly the set of valid class objects whose `opendma:SuperClass` property contains a reference to this class info object
+        The value of the `opendma:SubClasses` property is exactly the set of valid class objects or valid aspect objects whose `opendma:SuperClass` property contains a reference to this class info object
         
         :return: List of classes or aspects that extend this class
         """
@@ -964,13 +978,13 @@ class OdmaPropertyInfo(OdmaObject):
         pass
 
     @abstractmethod
-    def get_namespace(self) -> Optional[str]:
+    def get_namespace(self) -> str:
         """
         Returns The namespace part of the qualified name of this property.<br>
         Shortcut for <code>get_property(PROPERTY_NAMESPACE).get_string()</code>.
         
         Property opendma:Namespace: String
-        [SingleValue] [Writable] [Optional]
+        [SingleValue] [Writable] [Required]
         The qualified name is a technical identifier that typically has some restrictions, e.g. for database table names. The DisplayName in contrast is tailored for end users.
         
         :return: The namespace part of the qualified name of this property
@@ -978,13 +992,13 @@ class OdmaPropertyInfo(OdmaObject):
         pass
 
     @abstractmethod
-    def set_namespace(self, new_value: Optional[str]) -> None:
+    def set_namespace(self, new_value: str) -> None:
         """
         Sets The namespace part of the qualified name of this property.<br>
         Shortcut for <code>get_property(PROPERTY_NAMESPACE).set_value()</code>.
         
         Property opendma:Namespace: String
-        [SingleValue] [Writable] [Optional]
+        [SingleValue] [Writable] [Required]
         The qualified name is a technical identifier that typically has some restrictions, e.g. for database table names. The DisplayName in contrast is tailored for end users.
         
         :param new_value: the new value for The namespace part of the qualified name of this property
@@ -1053,26 +1067,26 @@ class OdmaPropertyInfo(OdmaObject):
     @abstractmethod
     def get_reference_class(self) -> Optional["OdmaClass"]:
         """
-        Returns The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (8), null otherwise.<br>
+        Returns The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (10), null otherwise.<br>
         Shortcut for <code>get_property(PROPERTY_REFERENCECLASS).get_reference()</code>.
         
         Property opendma:ReferenceClass: Reference to Class (opendma)
         [SingleValue] [Writable] [Optional]
         
-        :return: The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (8), null otherwise
+        :return: The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (10), null otherwise
         """
         pass
 
     @abstractmethod
     def set_reference_class(self, new_value: Optional["OdmaClass"]) -> None:
         """
-        Sets The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (8), null otherwise.<br>
+        Sets The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (10), null otherwise.<br>
         Shortcut for <code>get_property(PROPERTY_REFERENCECLASS).set_value()</code>.
         
         Property opendma:ReferenceClass: Reference to Class (opendma)
         [SingleValue] [Writable] [Optional]
         
-        :param new_value: the new value for The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (8), null otherwise
+        :param new_value: the new value for The opendma:Class values of the property described by this object must be an instance of if and only if the data type is "Reference" (10), null otherwise
         :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
         """
         pass
@@ -1696,6 +1710,19 @@ class OdmaRepository(OdmaObject):
         """
         pass
 
+    @abstractmethod
+    def get_all_legal_holds(self) -> Iterable[TOdmaLegalHold]:
+        """
+        Returns Set of all legal holds defined in this repository.<br>
+        Shortcut for <code>get_property(PROPERTY_ALLLEGALHOLDS).get_reference_iterable()</code>.
+        
+        Property opendma:AllLegalHolds: Reference to LegalHold (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of all legal holds defined in this repository
+        """
+        pass
+
 class OdmaAuditStamped(OdmaObject):
     """
     Objects with this aspect record information about their creation and their last modification.
@@ -2259,14 +2286,14 @@ class OdmaFolder(OdmaContainer):
     @abstractmethod
     def get_sub_folders(self) -> Iterable[TOdmaFolder]:
         """
-        Returns the set of Folder objects that contain this folder in their opendma:Parent property.<br>
+        Returns Set of folders considered subfolders of this folder.<br>
         Shortcut for <code>get_property(PROPERTY_SUBFOLDERS).get_reference_iterable()</code>.
         
         Property opendma:SubFolders: Reference to Folder (opendma)
         [MultiValue] [ReadOnly] [Optional]
-        Using this property for a tree walk is safe. A folder is guaranteed to be loop free. It is neither defined if this set of objects is also part of the opendma:Containees property nor if there are corresponding association objects in opendma:Associations for each folder in this set.
+        Folders whose opendma:Parent references this folder should appear in this set. It may also contain folders with a different opendma:Parent to represent secondary or alternative parent relationships. The graph formed by all opendma:SubFolders references must be acyclic: no folder may be reachable from itself by following these references. A traversal may encounter the same folder through multiple paths. It is undefined whether these folders also appear in opendma:Containees or have corresponding association objects in opendma:Associations.
         
-        :return: the set of Folder objects that contain this folder in their opendma:Parent property
+        :return: Set of folders considered subfolders of this folder
         """
         pass
 
@@ -2385,6 +2412,826 @@ class OdmaAssociation(OdmaObject):
         [SingleValue] [Writable] [Required]
         
         :param new_value: the new value for the destination of this directed link
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+class OdmaCompositeDocument(OdmaDocument):
+    """
+    The CompositeDocument specific version of the OdmaDocument interface
+    offering short-cuts to all defined OpenDMA properties.
+
+    A CompositeDocument extends Document with relationships to component documents. ComponentLinks is the authoritative relationship; Components is a derived property for convenience. Component links are not guaranteed to be loop free.
+    """
+
+    @abstractmethod
+    def get_components(self) -> Iterable[TOdmaDocument]:
+        """
+        Returns Set of directly contained/referenced child documents.<br>
+        Shortcut for <code>get_property(PROPERTY_COMPONENTS).get_reference_iterable()</code>.
+        
+        Property opendma:Components: Reference to Document (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        This is a derived convenience property. The authoritative relationships are exposed by opendma:ComponentLinks.
+        
+        :return: Set of directly contained/referenced child documents
+        """
+        pass
+
+    @abstractmethod
+    def get_component_links(self) -> Iterable[TOdmaComponentLink]:
+        """
+        Returns Set of links between this Composite Document and the contained documents.<br>
+        Shortcut for <code>get_property(PROPERTY_COMPONENTLINKS).get_reference_iterable()</code>.
+        
+        Property opendma:ComponentLinks: Reference to ComponentLink (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        These links define the authoritative component relationships. They are not guaranteed to be loop free.
+        
+        :return: Set of links between this Composite Document and the contained documents
+        """
+        pass
+
+class OdmaComponentLink(OdmaObject):
+    """
+    A ComponentLink represents a link from a composite document to a component document and defines its ordering among the components of that composite document.
+    """
+
+    @abstractmethod
+    def get_parent_composite(self) -> "OdmaCompositeDocument":
+        """
+        Returns The Composite Document that owns this Link.<br>
+        Shortcut for <code>get_property(PROPERTY_PARENTCOMPOSITE).get_reference()</code>.
+        
+        Property opendma:ParentComposite: Reference to CompositeDocument (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :return: The Composite Document that owns this Link
+        """
+        pass
+
+    @abstractmethod
+    def set_parent_composite(self, new_value: "OdmaCompositeDocument") -> None:
+        """
+        Sets The Composite Document that owns this Link.<br>
+        Shortcut for <code>get_property(PROPERTY_PARENTCOMPOSITE).set_value()</code>.
+        
+        Property opendma:ParentComposite: Reference to CompositeDocument (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for The Composite Document that owns this Link
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_component(self) -> "OdmaDocument":
+        """
+        Returns Component Document contained in the Composite Document.<br>
+        Shortcut for <code>get_property(PROPERTY_COMPONENT).get_reference()</code>.
+        
+        Property opendma:Component: Reference to Document (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :return: Component Document contained in the Composite Document
+        """
+        pass
+
+    @abstractmethod
+    def set_component(self, new_value: "OdmaDocument") -> None:
+        """
+        Sets Component Document contained in the Composite Document.<br>
+        Shortcut for <code>get_property(PROPERTY_COMPONENT).set_value()</code>.
+        
+        Property opendma:Component: Reference to Document (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for Component Document contained in the Composite Document
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_component_order(self) -> int:
+        """
+        Returns Defines the component's ordering among the other components of the same parent composite document.<br>
+        Shortcut for <code>get_property(PROPERTY_COMPONENTORDER).get_integer()</code>.
+        
+        Property opendma:ComponentOrder: Integer
+        [SingleValue] [Writable] [Required]
+        
+        :return: Defines the component's ordering among the other components of the same parent composite document
+        """
+        pass
+
+    @abstractmethod
+    def set_component_order(self, new_value: int) -> None:
+        """
+        Sets Defines the component's ordering among the other components of the same parent composite document.<br>
+        Shortcut for <code>get_property(PROPERTY_COMPONENTORDER).set_value()</code>.
+        
+        Property opendma:ComponentOrder: Integer
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for Defines the component's ordering among the other components of the same parent composite document
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+class OdmaLegalHold(OdmaObject):
+    """
+    A LegalHold describes a legal hold and its relationships to the objects currently subject to that hold.
+    """
+
+    @abstractmethod
+    def get_hold_title(self) -> str:
+        """
+        Returns Display title of the hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDTITLE).get_string()</code>.
+        
+        Property opendma:HoldTitle: String
+        [SingleValue] [Writable] [Required]
+        
+        :return: Display title of the hold
+        """
+        pass
+
+    @abstractmethod
+    def set_hold_title(self, new_value: str) -> None:
+        """
+        Sets Display title of the hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDTITLE).set_value()</code>.
+        
+        Property opendma:HoldTitle: String
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for Display title of the hold
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_hold_description(self) -> Optional[str]:
+        """
+        Returns Explanatory text describing the reason, case, or purpose of the hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDDESCRIPTION).get_string()</code>.
+        
+        Property opendma:HoldDescription: String
+        [SingleValue] [Writable] [Optional]
+        
+        :return: Explanatory text describing the reason, case, or purpose of the hold
+        """
+        pass
+
+    @abstractmethod
+    def set_hold_description(self, new_value: Optional[str]) -> None:
+        """
+        Sets Explanatory text describing the reason, case, or purpose of the hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDDESCRIPTION).set_value()</code>.
+        
+        Property opendma:HoldDescription: String
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for Explanatory text describing the reason, case, or purpose of the hold
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_hold_objects(self) -> Iterable[TOdmaHoldable]:
+        """
+        Returns Set of objects currently subject to the hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDOBJECTS).get_reference_iterable()</code>.
+        
+        Property opendma:HoldObjects: Reference to Holdable (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of objects currently subject to the hold
+        """
+        pass
+
+    @abstractmethod
+    def get_hold_links(self) -> Iterable[TOdmaHoldLink]:
+        """
+        Returns Set of links between this Hold and the objects under hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDLINKS).get_reference_iterable()</code>.
+        
+        Property opendma:HoldLinks: Reference to HoldLink (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of links between this Hold and the objects under hold
+        """
+        pass
+
+class OdmaHoldLink(OdmaObject):
+    """
+    A HoldLink represents the link between a legal hold and an object subject to that hold.
+    """
+
+    @abstractmethod
+    def get_legal_hold(self) -> "OdmaLegalHold":
+        """
+        Returns The Legal Hold that owns this Link.<br>
+        Shortcut for <code>get_property(PROPERTY_LEGALHOLD).get_reference()</code>.
+        
+        Property opendma:LegalHold: Reference to LegalHold (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :return: The Legal Hold that owns this Link
+        """
+        pass
+
+    @abstractmethod
+    def set_legal_hold(self, new_value: "OdmaLegalHold") -> None:
+        """
+        Sets The Legal Hold that owns this Link.<br>
+        Shortcut for <code>get_property(PROPERTY_LEGALHOLD).set_value()</code>.
+        
+        Property opendma:LegalHold: Reference to LegalHold (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for The Legal Hold that owns this Link
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_hold_object(self) -> "OdmaHoldable":
+        """
+        Returns The object under legal hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDOBJECT).get_reference()</code>.
+        
+        Property opendma:HoldObject: Reference to Holdable (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :return: The object under legal hold
+        """
+        pass
+
+    @abstractmethod
+    def set_hold_object(self, new_value: "OdmaHoldable") -> None:
+        """
+        Sets The object under legal hold.<br>
+        Shortcut for <code>get_property(PROPERTY_HOLDOBJECT).set_value()</code>.
+        
+        Property opendma:HoldObject: Reference to Holdable (opendma)
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for The object under legal hold
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+class OdmaHoldable(OdmaObject):
+    """
+    The Holdable aspect exposes the legal holds an object is currently subject to and the corresponding hold links.
+    """
+
+    @abstractmethod
+    def get_applied_legal_holds(self) -> Iterable[TOdmaLegalHold]:
+        """
+        Returns The set of Legal Holds this object is currently subject to.<br>
+        Shortcut for <code>get_property(PROPERTY_APPLIEDLEGALHOLDS).get_reference_iterable()</code>.
+        
+        Property opendma:AppliedLegalHolds: Reference to LegalHold (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: The set of Legal Holds this object is currently subject to
+        """
+        pass
+
+    @abstractmethod
+    def get_legal_hold_links(self) -> Iterable[TOdmaHoldLink]:
+        """
+        Returns Set of links between this object and the Holds this object is subject to.<br>
+        Shortcut for <code>get_property(PROPERTY_LEGALHOLDLINKS).get_reference_iterable()</code>.
+        
+        Property opendma:LegalHoldLinks: Reference to HoldLink (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of links between this object and the Holds this object is subject to
+        """
+        pass
+
+class OdmaNote(OdmaObject):
+    """
+    A Note represents a textual note associated with a commentable object and defines its ordering among the notes of that object.
+    """
+
+    @abstractmethod
+    def get_note_text(self) -> Optional[str]:
+        """
+        Returns Plain text of this note.<br>
+        Shortcut for <code>get_property(PROPERTY_NOTETEXT).get_string()</code>.
+        
+        Property opendma:NoteText: String
+        [SingleValue] [Writable] [Optional]
+        Implementations supporting rich text formats such as HTML or Markdown must also make the plain text available through this property.
+        
+        :return: Plain text of this note
+        """
+        pass
+
+    @abstractmethod
+    def set_note_text(self, new_value: Optional[str]) -> None:
+        """
+        Sets Plain text of this note.<br>
+        Shortcut for <code>get_property(PROPERTY_NOTETEXT).set_value()</code>.
+        
+        Property opendma:NoteText: String
+        [SingleValue] [Writable] [Optional]
+        Implementations supporting rich text formats such as HTML or Markdown must also make the plain text available through this property.
+        
+        :param new_value: the new value for Plain text of this note
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_note_order(self) -> int:
+        """
+        Returns Defines the note's ordering among the other notes of the same commentable object.<br>
+        Shortcut for <code>get_property(PROPERTY_NOTEORDER).get_integer()</code>.
+        
+        Property opendma:NoteOrder: Integer
+        [SingleValue] [Writable] [Required]
+        
+        :return: Defines the note's ordering among the other notes of the same commentable object
+        """
+        pass
+
+    @abstractmethod
+    def set_note_order(self, new_value: int) -> None:
+        """
+        Sets Defines the note's ordering among the other notes of the same commentable object.<br>
+        Shortcut for <code>get_property(PROPERTY_NOTEORDER).set_value()</code>.
+        
+        Property opendma:NoteOrder: Integer
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for Defines the note's ordering among the other notes of the same commentable object
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+class OdmaCommentable(OdmaObject):
+    """
+    The Commentable aspect exposes the notes associated with an object.
+    """
+
+    @abstractmethod
+    def get_notes(self) -> Iterable[TOdmaNote]:
+        """
+        Returns Set of notes associated with this object.<br>
+        Shortcut for <code>get_property(PROPERTY_NOTES).get_reference_iterable()</code>.
+        
+        Property opendma:Notes: Reference to Note (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of notes associated with this object
+        """
+        pass
+
+class OdmaAnnotation(OdmaObject):
+    """
+    An Annotation represents graphical annotations associated with an object, optionally targeting a specific content element. It can expose native viewer-specific data and a portable XFDF representation.
+    """
+
+    @abstractmethod
+    def get_annotated_content(self) -> Optional["OdmaContentElement"]:
+        """
+        Returns The content element this annotation applies to, or null for primary content element.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATEDCONTENT).get_reference()</code>.
+        
+        Property opendma:AnnotatedContent: Reference to ContentElement (opendma)
+        [SingleValue] [Writable] [Optional]
+        
+        :return: The content element this annotation applies to, or null for primary content element
+        """
+        pass
+
+    @abstractmethod
+    def set_annotated_content(self, new_value: Optional["OdmaContentElement"]) -> None:
+        """
+        Sets The content element this annotation applies to, or null for primary content element.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATEDCONTENT).set_value()</code>.
+        
+        Property opendma:AnnotatedContent: Reference to ContentElement (opendma)
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for The content element this annotation applies to, or null for primary content element
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_annotation_data(self) -> Optional[OdmaContent]:
+        """
+        Returns The native viewer specific data.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATIONDATA).get_content()</code>.
+        
+        Property opendma:AnnotationData: Content
+        [SingleValue] [Writable] [Optional]
+        
+        :return: The native viewer specific data
+        """
+        pass
+
+    @abstractmethod
+    def set_annotation_data(self, new_value: Optional[OdmaContent]) -> None:
+        """
+        Sets The native viewer specific data.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATIONDATA).set_value()</code>.
+        
+        Property opendma:AnnotationData: Content
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for The native viewer specific data
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_annotation_format(self) -> Optional[str]:
+        """
+        Returns The format of the native viewer specific data.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATIONFORMAT).get_string()</code>.
+        
+        Property opendma:AnnotationFormat: String
+        [SingleValue] [Writable] [Optional]
+        
+        :return: The format of the native viewer specific data
+        """
+        pass
+
+    @abstractmethod
+    def set_annotation_format(self, new_value: Optional[str]) -> None:
+        """
+        Sets The format of the native viewer specific data.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATIONFORMAT).set_value()</code>.
+        
+        Property opendma:AnnotationFormat: String
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for The format of the native viewer specific data
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_portable_annotation(self) -> Optional[OdmaContent]:
+        """
+        Returns An XFDF 3.0 document conforming to ISO 19444-1:2019 that represents the graphical annotations.<br>
+        Shortcut for <code>get_property(PROPERTY_PORTABLEANNOTATION).get_content()</code>.
+        
+        Property opendma:PortableAnnotation: Content
+        [SingleValue] [Writable] [Optional]
+        
+        :return: An XFDF 3.0 document conforming to ISO 19444-1:2019 that represents the graphical annotations
+        """
+        pass
+
+    @abstractmethod
+    def set_portable_annotation(self, new_value: Optional[OdmaContent]) -> None:
+        """
+        Sets An XFDF 3.0 document conforming to ISO 19444-1:2019 that represents the graphical annotations.<br>
+        Shortcut for <code>get_property(PROPERTY_PORTABLEANNOTATION).set_value()</code>.
+        
+        Property opendma:PortableAnnotation: Content
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for An XFDF 3.0 document conforming to ISO 19444-1:2019 that represents the graphical annotations
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+class OdmaAnnotatable(OdmaObject):
+    """
+    The Annotatable aspect exposes the graphical annotations associated with an object.
+    """
+
+    @abstractmethod
+    def get_annotations(self) -> Iterable[TOdmaAnnotation]:
+        """
+        Returns Set of graphical annotations associated with this object.<br>
+        Shortcut for <code>get_property(PROPERTY_ANNOTATIONS).get_reference_iterable()</code>.
+        
+        Property opendma:Annotations: Reference to Annotation (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of graphical annotations associated with this object
+        """
+        pass
+
+class OdmaRenditionable(OdmaObject):
+    """
+    The Renditionable aspect exposes the renditions derived from an object.
+    """
+
+    @abstractmethod
+    def get_renditions(self) -> Iterable[TOdmaRendition]:
+        """
+        Returns Set of renditions derived from this object.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONS).get_reference_iterable()</code>.
+        
+        Property opendma:Renditions: Reference to Rendition (opendma)
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of renditions derived from this object
+        """
+        pass
+
+class OdmaRendition(OdmaObject):
+    """
+    A Rendition represents an alternative representation of an object. Repositories can accept externally provided renditions or generate them internally, either upfront or on request. If a server knows that it cannot provide a rendition, it should not expose a Rendition object for that type of rendition.
+    """
+
+    @abstractmethod
+    def get_rendition_data(self) -> Optional[OdmaContent]:
+        """
+        Returns Binary data of rendition, if online.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONDATA).get_content()</code>.
+        
+        Property opendma:RenditionData: Content
+        [SingleValue] [Writable] [Optional]
+        Reading this property when the rendition is not yet available requests its generation, unless opendma:RenditionFailed is true. The read may take longer than usual, time out, or fail with an error.
+        
+        :return: Binary data of rendition, if online
+        """
+        pass
+
+    @abstractmethod
+    def set_rendition_data(self, new_value: Optional[OdmaContent]) -> None:
+        """
+        Sets Binary data of rendition, if online.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONDATA).set_value()</code>.
+        
+        Property opendma:RenditionData: Content
+        [SingleValue] [Writable] [Optional]
+        Reading this property when the rendition is not yet available requests its generation, unless opendma:RenditionFailed is true. The read may take longer than usual, time out, or fail with an error.
+        
+        :param new_value: the new value for Binary data of rendition, if online
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_rendition_content_type(self) -> str:
+        """
+        Returns The content type (aka MIME type) of the rendition data.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONCONTENTTYPE).get_string()</code>.
+        
+        Property opendma:RenditionContentType: String
+        [SingleValue] [Writable] [Required]
+        
+        :return: The content type (aka MIME type) of the rendition data
+        """
+        pass
+
+    @abstractmethod
+    def set_rendition_content_type(self, new_value: str) -> None:
+        """
+        Sets The content type (aka MIME type) of the rendition data.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONCONTENTTYPE).set_value()</code>.
+        
+        Property opendma:RenditionContentType: String
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for The content type (aka MIME type) of the rendition data
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_rendition_name(self) -> Optional[str]:
+        """
+        Returns Internal name of this rendition.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONNAME).get_string()</code>.
+        
+        Property opendma:RenditionName: String
+        [SingleValue] [Writable] [Optional]
+        
+        :return: Internal name of this rendition
+        """
+        pass
+
+    @abstractmethod
+    def set_rendition_name(self, new_value: Optional[str]) -> None:
+        """
+        Sets Internal name of this rendition.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONNAME).set_value()</code>.
+        
+        Property opendma:RenditionName: String
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for Internal name of this rendition
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_rendition_on_line(self) -> bool:
+        """
+        Returns Indicates if the rendition data is available on the server, or if it is created on request.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONONLINE).get_boolean()</code>.
+        
+        Property opendma:RenditionOnLine: Boolean
+        [SingleValue] [Writable] [Required]
+        A true value indicates that the rendition is available on the server and can be downloaded immediately. Setting this property to true requests background generation if the rendition is not yet available, unless opendma:RenditionFailed is true.
+        
+        :return: Indicates if the rendition data is available on the server, or if it is created on request
+        """
+        pass
+
+    @abstractmethod
+    def set_rendition_on_line(self, new_value: bool) -> None:
+        """
+        Sets Indicates if the rendition data is available on the server, or if it is created on request.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONONLINE).set_value()</code>.
+        
+        Property opendma:RenditionOnLine: Boolean
+        [SingleValue] [Writable] [Required]
+        A true value indicates that the rendition is available on the server and can be downloaded immediately. Setting this property to true requests background generation if the rendition is not yet available, unless opendma:RenditionFailed is true.
+        
+        :param new_value: the new value for Indicates if the rendition data is available on the server, or if it is created on request
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_rendition_failed(self) -> Optional[bool]:
+        """
+        Returns Indicates that the generation of this rendition has failed.<br>
+        Shortcut for <code>get_property(PROPERTY_RENDITIONFAILED).get_boolean()</code>.
+        
+        Property opendma:RenditionFailed: Boolean
+        [SingleValue] [ReadOnly] [Optional]
+        A true value indicates that the server has already tried to generate this rendition and failed. The server will not attempt to generate it again when requested.
+        
+        :return: Indicates that the generation of this rendition has failed
+        """
+        pass
+
+class OdmaEffectiveAccess(OdmaObject):
+    """
+    The EffectiveAccess aspect exposes read permissions for an individual object. A user has read access if its user ID or one of its group IDs is contained in ReadAllowedPrincipals, but none of them is contained in ReadDeniedPrincipals.
+    """
+
+    @abstractmethod
+    def get_read_allowed_principals(self) -> list[str]:
+        """
+        Returns Set of principal IDs with read access to this object.<br>
+        Shortcut for <code>get_property(PROPERTY_READALLOWEDPRINCIPALS).get_string_list()</code>.
+        
+        Property opendma:ReadAllowedPrincipals: String
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of principal IDs with read access to this object
+        """
+        pass
+
+    @abstractmethod
+    def get_read_denied_principals(self) -> list[str]:
+        """
+        Returns Set of principal IDs which are explicitly denied read access to this object.<br>
+        Shortcut for <code>get_property(PROPERTY_READDENIEDPRINCIPALS).get_string_list()</code>.
+        
+        Property opendma:ReadDeniedPrincipals: String
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of principal IDs which are explicitly denied read access to this object
+        """
+        pass
+
+class OdmaTypeBasedAccess(OdmaObject):
+    """
+    The TypeBasedAccess aspect is applied to opendma:Class instances to expose read permissions for instances of that class. A user has read access if its user ID or one of its group IDs is contained in InstanceReadAllowedPrincipals, but none of them is contained in InstanceReadDeniedPrincipals. InstanceAccessEvaluationMode determines whether item-based or type-based permissions are evaluated.
+    """
+
+    @abstractmethod
+    def get_instance_read_allowed_principals(self) -> list[str]:
+        """
+        Returns Set of principal IDs with read access to instances of this class.<br>
+        Shortcut for <code>get_property(PROPERTY_INSTANCEREADALLOWEDPRINCIPALS).get_string_list()</code>.
+        
+        Property opendma:InstanceReadAllowedPrincipals: String
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of principal IDs with read access to instances of this class
+        """
+        pass
+
+    @abstractmethod
+    def get_instance_read_denied_principals(self) -> list[str]:
+        """
+        Returns Set of principal IDs which are explicitly denied read access to instances of this class.<br>
+        Shortcut for <code>get_property(PROPERTY_INSTANCEREADDENIEDPRINCIPALS).get_string_list()</code>.
+        
+        Property opendma:InstanceReadDeniedPrincipals: String
+        [MultiValue] [ReadOnly] [Optional]
+        
+        :return: Set of principal IDs which are explicitly denied read access to instances of this class
+        """
+        pass
+
+    @abstractmethod
+    def get_instance_access_evaluation_mode(self) -> str:
+        """
+        Returns Defines how EffectiveAccess and TypeBasedAccess are evaluated in access decisions.<br>
+        Shortcut for <code>get_property(PROPERTY_INSTANCEACCESSEVALUATIONMODE).get_string()</code>.
+        
+        Property opendma:InstanceAccessEvaluationMode: String
+        [SingleValue] [ReadOnly] [Required]
+        The value "item" uses only opendma:EffectiveAccess and ignores opendma:TypeBasedAccess. The value "type" uses only opendma:TypeBasedAccess and ignores opendma:EffectiveAccess.
+        
+        :return: Defines how EffectiveAccess and TypeBasedAccess are evaluated in access decisions
+        """
+        pass
+
+class OdmaSearchTemplate(OdmaObject):
+    """
+    A SearchTemplate describes a reusable search template whose content follows the OpenDMA Portable Search Template Format (OPSTF).
+    """
+
+    @abstractmethod
+    def get_search_template_name(self) -> str:
+        """
+        Returns Display name of this search template.<br>
+        Shortcut for <code>get_property(PROPERTY_SEARCHTEMPLATENAME).get_string()</code>.
+        
+        Property opendma:SearchTemplateName: String
+        [SingleValue] [Writable] [Required]
+        
+        :return: Display name of this search template
+        """
+        pass
+
+    @abstractmethod
+    def set_search_template_name(self, new_value: str) -> None:
+        """
+        Sets Display name of this search template.<br>
+        Shortcut for <code>get_property(PROPERTY_SEARCHTEMPLATENAME).set_value()</code>.
+        
+        Property opendma:SearchTemplateName: String
+        [SingleValue] [Writable] [Required]
+        
+        :param new_value: the new value for Display name of this search template
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_search_template_description(self) -> Optional[str]:
+        """
+        Returns Description of this search template.<br>
+        Shortcut for <code>get_property(PROPERTY_SEARCHTEMPLATEDESCRIPTION).get_string()</code>.
+        
+        Property opendma:SearchTemplateDescription: String
+        [SingleValue] [Writable] [Optional]
+        
+        :return: Description of this search template
+        """
+        pass
+
+    @abstractmethod
+    def set_search_template_description(self, new_value: Optional[str]) -> None:
+        """
+        Sets Description of this search template.<br>
+        Shortcut for <code>get_property(PROPERTY_SEARCHTEMPLATEDESCRIPTION).set_value()</code>.
+        
+        Property opendma:SearchTemplateDescription: String
+        [SingleValue] [Writable] [Optional]
+        
+        :param new_value: the new value for Description of this search template
+        :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
+        """
+        pass
+
+    @abstractmethod
+    def get_portable_search_template(self) -> OdmaContent:
+        """
+        Returns Search template in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3.<br>
+        Shortcut for <code>get_property(PROPERTY_PORTABLESEARCHTEMPLATE).get_content()</code>.
+        
+        Property opendma:PortableSearchTemplate: Content
+        [SingleValue] [Writable] [Required]
+        The content is a JSON object in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3. Instantiating the template with user input produces an OpenDMA Object Search Expression in the opendma:ose query language.
+        
+        :return: Search template in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3
+        """
+        pass
+
+    @abstractmethod
+    def set_portable_search_template(self, new_value: OdmaContent) -> None:
+        """
+        Sets Search template in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3.<br>
+        Shortcut for <code>get_property(PROPERTY_PORTABLESEARCHTEMPLATE).set_value()</code>.
+        
+        Property opendma:PortableSearchTemplate: Content
+        [SingleValue] [Writable] [Required]
+        The content is a JSON object in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3. Instantiating the template with user input produces an OpenDMA Object Search Expression in the opendma:ose query language.
+        
+        :param new_value: the new value for Search template in the OpenDMA Portable Search Template Format (OPSTF), defined in Section III.3
         :raises OdmaAccessDeniedException: Raised if this OdmaProperty is read-only or cannot be set by the current user.
         """
         pass
@@ -3058,15 +3905,18 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         except OdmaInvalidDataTypeException:
             raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Name")
 
-    def get_namespace(self) -> Optional[str]:
+    def get_namespace(self) -> str:
         try:
-            return core.get_property(constants.PROPERTY_NAMESPACE).get_string()
+            result = core.get_property(constants.PROPERTY_NAMESPACE).get_string()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:Namespace is None")
+            return result
         except OdmaPropertyNotFoundException:
             raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Namespace")
         except OdmaInvalidDataTypeException:
             raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Namespace")
 
-    def set_namespace(self, new_value: Optional[str]) -> None:
+    def set_namespace(self, new_value: str) -> None:
         try:
             core.get_property(constants.PROPERTY_NAMESPACE).set_value(new_value)
         except OdmaPropertyNotFoundException:
@@ -3672,6 +4522,14 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         except OdmaInvalidDataTypeException:
             raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RootFolder")
 
+    def get_all_legal_holds(self) -> Iterable[TOdmaLegalHold]:
+        try:
+            return core.get_property(constants.PROPERTY_ALLLEGALHOLDS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AllLegalHolds")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AllLegalHolds")
+
     dict_odma_repository = {
         "get_repository_id": get_repository_id,
         "get_name": get_name,
@@ -3681,6 +4539,7 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         "get_root_class": get_root_class,
         "get_root_aspects": get_root_aspects,
         "get_root_folder": get_root_folder,
+        "get_all_legal_holds": get_all_legal_holds,
         "get_odma_class": get_odma_class,
         "get_aspects": get_aspects,
         "get_id": get_id,
@@ -4204,6 +5063,664 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         "get_repository": get_repository,
     }
 
+    def get_components(self) -> Iterable[TOdmaDocument]:
+        try:
+            return core.get_property(constants.PROPERTY_COMPONENTS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Components")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Components")
+
+    def get_component_links(self) -> Iterable[TOdmaComponentLink]:
+        try:
+            return core.get_property(constants.PROPERTY_COMPONENTLINKS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ComponentLinks")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ComponentLinks")
+
+    dict_odma_composite_document = {
+        "get_components": get_components,
+        "get_component_links": get_component_links,
+        "get_title": get_title,
+        "set_title": set_title,
+        "get_version": get_version,
+        "get_version_collection": get_version_collection,
+        "get_version_independent_id": get_version_independent_id,
+        "get_version_independent_guid": get_version_independent_guid,
+        "get_content_elements": get_content_elements,
+        "set_content_elements": set_content_elements,
+        "get_combined_content_type": get_combined_content_type,
+        "set_combined_content_type": set_combined_content_type,
+        "get_primary_content_element": get_primary_content_element,
+        "set_primary_content_element": set_primary_content_element,
+        "get_checked_out": get_checked_out,
+        "get_checked_out_at": get_checked_out_at,
+        "get_checked_out_by": get_checked_out_by,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_parent_composite(self) -> "OdmaCompositeDocument":
+        try:
+            result = core.get_property(constants.PROPERTY_PARENTCOMPOSITE).get_reference()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:ParentComposite is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ParentComposite")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ParentComposite")
+
+    def set_parent_composite(self, new_value: "OdmaCompositeDocument") -> None:
+        try:
+            core.get_property(constants.PROPERTY_PARENTCOMPOSITE).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ParentComposite")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ParentComposite")
+
+    def get_component(self) -> "OdmaDocument":
+        try:
+            result = core.get_property(constants.PROPERTY_COMPONENT).get_reference()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:Component is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Component")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Component")
+
+    def set_component(self, new_value: "OdmaDocument") -> None:
+        try:
+            core.get_property(constants.PROPERTY_COMPONENT).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Component")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Component")
+
+    def get_component_order(self) -> int:
+        try:
+            result = core.get_property(constants.PROPERTY_COMPONENTORDER).get_integer()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:ComponentOrder is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ComponentOrder")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ComponentOrder")
+
+    def set_component_order(self, new_value: int) -> None:
+        try:
+            core.get_property(constants.PROPERTY_COMPONENTORDER).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ComponentOrder")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ComponentOrder")
+
+    dict_odma_component_link = {
+        "get_parent_composite": get_parent_composite,
+        "set_parent_composite": set_parent_composite,
+        "get_component": get_component,
+        "set_component": set_component,
+        "get_component_order": get_component_order,
+        "set_component_order": set_component_order,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_hold_title(self) -> str:
+        try:
+            result = core.get_property(constants.PROPERTY_HOLDTITLE).get_string()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:HoldTitle is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldTitle")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldTitle")
+
+    def set_hold_title(self, new_value: str) -> None:
+        try:
+            core.get_property(constants.PROPERTY_HOLDTITLE).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldTitle")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldTitle")
+
+    def get_hold_description(self) -> Optional[str]:
+        try:
+            return core.get_property(constants.PROPERTY_HOLDDESCRIPTION).get_string()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldDescription")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldDescription")
+
+    def set_hold_description(self, new_value: Optional[str]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_HOLDDESCRIPTION).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldDescription")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldDescription")
+
+    def get_hold_objects(self) -> Iterable[TOdmaHoldable]:
+        try:
+            return core.get_property(constants.PROPERTY_HOLDOBJECTS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldObjects")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldObjects")
+
+    def get_hold_links(self) -> Iterable[TOdmaHoldLink]:
+        try:
+            return core.get_property(constants.PROPERTY_HOLDLINKS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldLinks")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldLinks")
+
+    dict_odma_legal_hold = {
+        "get_hold_title": get_hold_title,
+        "set_hold_title": set_hold_title,
+        "get_hold_description": get_hold_description,
+        "set_hold_description": set_hold_description,
+        "get_hold_objects": get_hold_objects,
+        "get_hold_links": get_hold_links,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_legal_hold(self) -> "OdmaLegalHold":
+        try:
+            result = core.get_property(constants.PROPERTY_LEGALHOLD).get_reference()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:LegalHold is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:LegalHold")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:LegalHold")
+
+    def set_legal_hold(self, new_value: "OdmaLegalHold") -> None:
+        try:
+            core.get_property(constants.PROPERTY_LEGALHOLD).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:LegalHold")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:LegalHold")
+
+    def get_hold_object(self) -> "OdmaHoldable":
+        try:
+            result = core.get_property(constants.PROPERTY_HOLDOBJECT).get_reference()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:HoldObject is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldObject")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldObject")
+
+    def set_hold_object(self, new_value: "OdmaHoldable") -> None:
+        try:
+            core.get_property(constants.PROPERTY_HOLDOBJECT).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:HoldObject")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:HoldObject")
+
+    dict_odma_hold_link = {
+        "get_legal_hold": get_legal_hold,
+        "set_legal_hold": set_legal_hold,
+        "get_hold_object": get_hold_object,
+        "set_hold_object": set_hold_object,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_applied_legal_holds(self) -> Iterable[TOdmaLegalHold]:
+        try:
+            return core.get_property(constants.PROPERTY_APPLIEDLEGALHOLDS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AppliedLegalHolds")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AppliedLegalHolds")
+
+    def get_legal_hold_links(self) -> Iterable[TOdmaHoldLink]:
+        try:
+            return core.get_property(constants.PROPERTY_LEGALHOLDLINKS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:LegalHoldLinks")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:LegalHoldLinks")
+
+    dict_odma_holdable = {
+        "get_applied_legal_holds": get_applied_legal_holds,
+        "get_legal_hold_links": get_legal_hold_links,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_note_text(self) -> Optional[str]:
+        try:
+            return core.get_property(constants.PROPERTY_NOTETEXT).get_string()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:NoteText")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:NoteText")
+
+    def set_note_text(self, new_value: Optional[str]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_NOTETEXT).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:NoteText")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:NoteText")
+
+    def get_note_order(self) -> int:
+        try:
+            result = core.get_property(constants.PROPERTY_NOTEORDER).get_integer()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:NoteOrder is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:NoteOrder")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:NoteOrder")
+
+    def set_note_order(self, new_value: int) -> None:
+        try:
+            core.get_property(constants.PROPERTY_NOTEORDER).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:NoteOrder")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:NoteOrder")
+
+    dict_odma_note = {
+        "get_note_text": get_note_text,
+        "set_note_text": set_note_text,
+        "get_note_order": get_note_order,
+        "set_note_order": set_note_order,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_notes(self) -> Iterable[TOdmaNote]:
+        try:
+            return core.get_property(constants.PROPERTY_NOTES).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Notes")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Notes")
+
+    dict_odma_commentable = {
+        "get_notes": get_notes,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_annotated_content(self) -> Optional["OdmaContentElement"]:
+        try:
+            return core.get_property(constants.PROPERTY_ANNOTATEDCONTENT).get_reference()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AnnotatedContent")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AnnotatedContent")
+
+    def set_annotated_content(self, new_value: Optional["OdmaContentElement"]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_ANNOTATEDCONTENT).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AnnotatedContent")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AnnotatedContent")
+
+    def get_annotation_data(self) -> Optional[OdmaContent]:
+        try:
+            return core.get_property(constants.PROPERTY_ANNOTATIONDATA).get_content()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AnnotationData")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AnnotationData")
+
+    def set_annotation_data(self, new_value: Optional[OdmaContent]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_ANNOTATIONDATA).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AnnotationData")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AnnotationData")
+
+    def get_annotation_format(self) -> Optional[str]:
+        try:
+            return core.get_property(constants.PROPERTY_ANNOTATIONFORMAT).get_string()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AnnotationFormat")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AnnotationFormat")
+
+    def set_annotation_format(self, new_value: Optional[str]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_ANNOTATIONFORMAT).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:AnnotationFormat")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:AnnotationFormat")
+
+    def get_portable_annotation(self) -> Optional[OdmaContent]:
+        try:
+            return core.get_property(constants.PROPERTY_PORTABLEANNOTATION).get_content()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:PortableAnnotation")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:PortableAnnotation")
+
+    def set_portable_annotation(self, new_value: Optional[OdmaContent]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_PORTABLEANNOTATION).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:PortableAnnotation")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:PortableAnnotation")
+
+    dict_odma_annotation = {
+        "get_annotated_content": get_annotated_content,
+        "set_annotated_content": set_annotated_content,
+        "get_annotation_data": get_annotation_data,
+        "set_annotation_data": set_annotation_data,
+        "get_annotation_format": get_annotation_format,
+        "set_annotation_format": set_annotation_format,
+        "get_portable_annotation": get_portable_annotation,
+        "set_portable_annotation": set_portable_annotation,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_annotations(self) -> Iterable[TOdmaAnnotation]:
+        try:
+            return core.get_property(constants.PROPERTY_ANNOTATIONS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Annotations")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Annotations")
+
+    dict_odma_annotatable = {
+        "get_annotations": get_annotations,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_renditions(self) -> Iterable[TOdmaRendition]:
+        try:
+            return core.get_property(constants.PROPERTY_RENDITIONS).get_reference_iterable()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:Renditions")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:Renditions")
+
+    dict_odma_renditionable = {
+        "get_renditions": get_renditions,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_rendition_data(self) -> Optional[OdmaContent]:
+        try:
+            return core.get_property(constants.PROPERTY_RENDITIONDATA).get_content()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionData")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionData")
+
+    def set_rendition_data(self, new_value: Optional[OdmaContent]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_RENDITIONDATA).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionData")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionData")
+
+    def get_rendition_content_type(self) -> str:
+        try:
+            result = core.get_property(constants.PROPERTY_RENDITIONCONTENTTYPE).get_string()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:RenditionContentType is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionContentType")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionContentType")
+
+    def set_rendition_content_type(self, new_value: str) -> None:
+        try:
+            core.get_property(constants.PROPERTY_RENDITIONCONTENTTYPE).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionContentType")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionContentType")
+
+    def get_rendition_name(self) -> Optional[str]:
+        try:
+            return core.get_property(constants.PROPERTY_RENDITIONNAME).get_string()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionName")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionName")
+
+    def set_rendition_name(self, new_value: Optional[str]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_RENDITIONNAME).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionName")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionName")
+
+    def get_rendition_on_line(self) -> bool:
+        try:
+            result = core.get_property(constants.PROPERTY_RENDITIONONLINE).get_boolean()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:RenditionOnLine is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionOnLine")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionOnLine")
+
+    def set_rendition_on_line(self, new_value: bool) -> None:
+        try:
+            core.get_property(constants.PROPERTY_RENDITIONONLINE).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionOnLine")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionOnLine")
+
+    def get_rendition_failed(self) -> Optional[bool]:
+        try:
+            return core.get_property(constants.PROPERTY_RENDITIONFAILED).get_boolean()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:RenditionFailed")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:RenditionFailed")
+
+    dict_odma_rendition = {
+        "get_rendition_data": get_rendition_data,
+        "set_rendition_data": set_rendition_data,
+        "get_rendition_content_type": get_rendition_content_type,
+        "set_rendition_content_type": set_rendition_content_type,
+        "get_rendition_name": get_rendition_name,
+        "set_rendition_name": set_rendition_name,
+        "get_rendition_on_line": get_rendition_on_line,
+        "set_rendition_on_line": set_rendition_on_line,
+        "get_rendition_failed": get_rendition_failed,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_read_allowed_principals(self) -> list[str]:
+        try:
+            return core.get_property(constants.PROPERTY_READALLOWEDPRINCIPALS).get_string_list()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ReadAllowedPrincipals")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ReadAllowedPrincipals")
+
+    def get_read_denied_principals(self) -> list[str]:
+        try:
+            return core.get_property(constants.PROPERTY_READDENIEDPRINCIPALS).get_string_list()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:ReadDeniedPrincipals")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:ReadDeniedPrincipals")
+
+    dict_odma_effective_access = {
+        "get_read_allowed_principals": get_read_allowed_principals,
+        "get_read_denied_principals": get_read_denied_principals,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_instance_read_allowed_principals(self) -> list[str]:
+        try:
+            return core.get_property(constants.PROPERTY_INSTANCEREADALLOWEDPRINCIPALS).get_string_list()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:InstanceReadAllowedPrincipals")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:InstanceReadAllowedPrincipals")
+
+    def get_instance_read_denied_principals(self) -> list[str]:
+        try:
+            return core.get_property(constants.PROPERTY_INSTANCEREADDENIEDPRINCIPALS).get_string_list()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:InstanceReadDeniedPrincipals")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:InstanceReadDeniedPrincipals")
+
+    def get_instance_access_evaluation_mode(self) -> str:
+        try:
+            result = core.get_property(constants.PROPERTY_INSTANCEACCESSEVALUATIONMODE).get_string()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:InstanceAccessEvaluationMode is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:InstanceAccessEvaluationMode")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:InstanceAccessEvaluationMode")
+
+    dict_odma_type_based_access = {
+        "get_instance_read_allowed_principals": get_instance_read_allowed_principals,
+        "get_instance_read_denied_principals": get_instance_read_denied_principals,
+        "get_instance_access_evaluation_mode": get_instance_access_evaluation_mode,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
+    def get_search_template_name(self) -> str:
+        try:
+            result = core.get_property(constants.PROPERTY_SEARCHTEMPLATENAME).get_string()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:SearchTemplateName is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:SearchTemplateName")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:SearchTemplateName")
+
+    def set_search_template_name(self, new_value: str) -> None:
+        try:
+            core.get_property(constants.PROPERTY_SEARCHTEMPLATENAME).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:SearchTemplateName")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:SearchTemplateName")
+
+    def get_search_template_description(self) -> Optional[str]:
+        try:
+            return core.get_property(constants.PROPERTY_SEARCHTEMPLATEDESCRIPTION).get_string()
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:SearchTemplateDescription")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:SearchTemplateDescription")
+
+    def set_search_template_description(self, new_value: Optional[str]) -> None:
+        try:
+            core.get_property(constants.PROPERTY_SEARCHTEMPLATEDESCRIPTION).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:SearchTemplateDescription")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:SearchTemplateDescription")
+
+    def get_portable_search_template(self) -> OdmaContent:
+        try:
+            result = core.get_property(constants.PROPERTY_PORTABLESEARCHTEMPLATE).get_content()
+            if result is None:
+                raise OdmaServiceException("Predefined OpenDMA property opendma:PortableSearchTemplate is None")
+            return result
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:PortableSearchTemplate")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:PortableSearchTemplate")
+
+    def set_portable_search_template(self, new_value: OdmaContent) -> None:
+        try:
+            core.get_property(constants.PROPERTY_PORTABLESEARCHTEMPLATE).set_value(new_value)
+        except OdmaPropertyNotFoundException:
+            raise OdmaServiceException("Predefined OpenDMA property missing: opendma:PortableSearchTemplate")
+        except OdmaInvalidDataTypeException:
+            raise OdmaServiceException("Predefined OpenDMA property has wrong type or cardinality: opendma:PortableSearchTemplate")
+
+    dict_odma_search_template = {
+        "get_search_template_name": get_search_template_name,
+        "set_search_template_name": set_search_template_name,
+        "get_search_template_description": get_search_template_description,
+        "set_search_template_description": set_search_template_description,
+        "get_portable_search_template": get_portable_search_template,
+        "set_portable_search_template": set_portable_search_template,
+        "get_odma_class": get_odma_class,
+        "get_aspects": get_aspects,
+        "get_id": get_id,
+        "get_guid": get_guid,
+        "get_repository": get_repository,
+    }
+
     classes: list[Type] = []
 
     for intf in odma_interfaces:
@@ -4252,6 +5769,48 @@ def odma_create_proxy(odma_interfaces: list[OdmaQName], core: OdmaCoreObject) ->
         elif intf == constants.CLASS_ASSOCIATION:
             classes.append(OdmaAssociation)
             dict.update(dict_odma_association)
+        elif intf == constants.CLASS_COMPOSITEDOCUMENT:
+            classes.append(OdmaCompositeDocument)
+            dict.update(dict_odma_composite_document)
+        elif intf == constants.CLASS_COMPONENTLINK:
+            classes.append(OdmaComponentLink)
+            dict.update(dict_odma_component_link)
+        elif intf == constants.CLASS_LEGALHOLD:
+            classes.append(OdmaLegalHold)
+            dict.update(dict_odma_legal_hold)
+        elif intf == constants.CLASS_HOLDLINK:
+            classes.append(OdmaHoldLink)
+            dict.update(dict_odma_hold_link)
+        elif intf == constants.CLASS_HOLDABLE:
+            classes.append(OdmaHoldable)
+            dict.update(dict_odma_holdable)
+        elif intf == constants.CLASS_NOTE:
+            classes.append(OdmaNote)
+            dict.update(dict_odma_note)
+        elif intf == constants.CLASS_COMMENTABLE:
+            classes.append(OdmaCommentable)
+            dict.update(dict_odma_commentable)
+        elif intf == constants.CLASS_ANNOTATION:
+            classes.append(OdmaAnnotation)
+            dict.update(dict_odma_annotation)
+        elif intf == constants.CLASS_ANNOTATABLE:
+            classes.append(OdmaAnnotatable)
+            dict.update(dict_odma_annotatable)
+        elif intf == constants.CLASS_RENDITIONABLE:
+            classes.append(OdmaRenditionable)
+            dict.update(dict_odma_renditionable)
+        elif intf == constants.CLASS_RENDITION:
+            classes.append(OdmaRendition)
+            dict.update(dict_odma_rendition)
+        elif intf == constants.CLASS_EFFECTIVEACCESS:
+            classes.append(OdmaEffectiveAccess)
+            dict.update(dict_odma_effective_access)
+        elif intf == constants.CLASS_TYPEBASEDACCESS:
+            classes.append(OdmaTypeBasedAccess)
+            dict.update(dict_odma_type_based_access)
+        elif intf == constants.CLASS_SEARCHTEMPLATE:
+            classes.append(OdmaSearchTemplate)
+            dict.update(dict_odma_search_template)
 
     dynamic_class = type(
         "DynamicClass",
